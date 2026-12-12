@@ -28,6 +28,7 @@ export class PlayerController {
     this.briskSpeed = 4.6;
     this.mouseSensitivity = 0.0019;
     this.touchMove = { forward: 0, strafe: 0 };
+    this.touchDirections = new Set();
     this.touchLookX = 0;
     this.isTouchDevice =
       window.matchMedia('(pointer: coarse)').matches ||
@@ -155,6 +156,7 @@ export class PlayerController {
     this.enabled = enabled;
     if (!enabled) {
       this.keys.clear();
+      this.touchDirections.clear();
       this.touchMove.forward = 0;
       this.touchMove.strafe = 0;
       this.touchLookX = 0;
@@ -163,10 +165,17 @@ export class PlayerController {
   }
 
   setTouchMove(direction, pressed) {
-    if (direction === 'forward') this.touchMove.forward = pressed ? 1 : 0;
-    if (direction === 'backward') this.touchMove.forward = pressed ? -1 : 0;
-    if (direction === 'left') this.touchMove.strafe = pressed ? -1 : 0;
-    if (direction === 'right') this.touchMove.strafe = pressed ? 1 : 0;
+    if (pressed) {
+      this.touchDirections.add(direction);
+    } else {
+      this.touchDirections.delete(direction);
+    }
+    this.touchMove.forward =
+      (this.touchDirections.has('forward') ? 1 : 0) -
+      (this.touchDirections.has('backward') ? 1 : 0);
+    this.touchMove.strafe =
+      (this.touchDirections.has('right') ? 1 : 0) -
+      (this.touchDirections.has('left') ? 1 : 0);
   }
 
   nudgeLook(direction) {

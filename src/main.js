@@ -125,6 +125,10 @@ async function bootstrap() {
 
   const touchControlsEl = document.getElementById('touch-controls');
   const touchInspectBtn = document.getElementById('touch-inspect');
+  const setTouchControlsActive = (active) => {
+    if (!playerController.isTouchDevice) return;
+    touchControlsEl.classList.toggle('is-active', active);
+  };
 
   if (playerController.isTouchDevice) {
     touchControlsEl.classList.add('is-supported');
@@ -133,16 +137,20 @@ async function bootstrap() {
       const direction = button.dataset.touchMove;
       const press = (e) => {
         e.preventDefault();
+        button.setPointerCapture?.(e.pointerId);
         playerController.setTouchMove(direction, true);
       };
       const release = (e) => {
-        e.preventDefault();
+        e.preventDefault?.();
         playerController.setTouchMove(direction, false);
       };
       button.addEventListener('pointerdown', press);
       button.addEventListener('pointerup', release);
       button.addEventListener('pointercancel', release);
       button.addEventListener('pointerleave', release);
+      button.addEventListener('touchstart', press, { passive: false });
+      button.addEventListener('touchend', release, { passive: false });
+      button.addEventListener('touchcancel', release, { passive: false });
     }
 
     const lookLeftBtn = document.getElementById('touch-look-left');
@@ -180,6 +188,7 @@ async function bootstrap() {
 
     appState = STATE.EXPLORING;
     playerController.setEnabled(true);
+    setTouchControlsActive(true);
     playerController.requestPointerLock();
     hudManager.showExploringHud(!hasEnteredOnce);
     hudManager.setPointerLockHint(!playerController.isTouchDevice && !playerController.isLocked);
@@ -193,6 +202,7 @@ async function bootstrap() {
     if (appState === STATE.INTRO || appState === STATE.LOADING) return;
     appState = STATE.EXPLORING;
     playerController.setEnabled(true);
+    setTouchControlsActive(true);
     playerController.requestPointerLock();
     hudManager.showExploringHud(false);
     hudManager.setPointerLockHint(!playerController.isTouchDevice && !playerController.isLocked);
@@ -204,6 +214,7 @@ async function bootstrap() {
 
     appState = STATE.VIEWING;
     playerController.setEnabled(false);
+    setTouchControlsActive(false);
     playerController.exitPointerLock();
     hudManager.hideAll();
     audioManager.playInteract(true);

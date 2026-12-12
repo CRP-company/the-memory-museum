@@ -298,6 +298,13 @@ input:focus-visible {
   z-index: 15;
   height: 176px;
   pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.touch-controls.is-supported.is-active {
+  opacity: 1;
+  visibility: visible;
 }
 
 .touch-dpad {
