@@ -27,6 +27,11 @@ export class PlayerController {
     this.walkSpeed = 3.1;
     this.briskSpeed = 4.6;
     this.mouseSensitivity = 0.0019;
+    this.touchMove = { forward: 0, strafe: 0 };
+    this.touchLookX = 0;
+    this.isTouchDevice =
+      window.matchMedia('(pointer: coarse)').matches ||
+      window.navigator.maxTouchPoints > 0;
 
     this.strideDistance = 0;
     this.strideLength = 0.78;
@@ -44,6 +49,9 @@ export class PlayerController {
   #onPointerLock;
   #onPointerLockError;
   #onBlur;
+  #onTouchLookMove;
+  #onTouchLookStart;
+  #onTouchLookEnd;
 
   #bindEvents() {
     this.#onKeyDown = (e) => {
@@ -94,6 +102,34 @@ export class PlayerController {
       this.keys.clear();
     };
 
+    this.#onTouchLookStart = (e) => {
+      if (!this.enabled || e.touches.length !== 1) return;
+      this.isDragging = true;
+      this.dragMoved = false;
+      this.touchLookLastX = e.touches[0].clientX;
+      this.touchLookLastY = e.touches[0].clientY;
+      e.preventDefault();
+    };
+
+    this.#onTouchLookMove = (e) => {
+      if (!this.enabled || !this.isDragging || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - this.touchLookLastX;
+      const dy = touch.clientY - this.touchLookLastY;
+      this.touchLookLastX = touch.clientX;
+      this.touchLookLastY = touch.clientY;
+      this.yaw -= dx * this.mouseSensitivity * 1.25;
+      this.pitch -= dy * this.mouseSensitivity * 1.25;
+      const maxPitch = 1.28;
+      this.pitch = Math.max(-maxPitch, Math.min(maxPitch, this.pitch));
+      this.dragMoved = Math.abs(dx) + Math.abs(dy) > 4;
+      e.preventDefault();
+    };
+
+    this.#onTouchLookEnd = () => {
+      this.isDragging = false;
+    };
+
     window.addEventListener('keydown', this.#onKeyDown);
     window.addEventListener('keyup', this.#onKeyUp);
     window.addEventListener('mousemove', this.#onMouseMove);
@@ -102,6 +138,12 @@ export class PlayerController {
     window.addEventListener('blur', this.#onBlur);
     document.addEventListener('pointerlockchange', this.#onPointerLock);
     document.addEventListener('pointerlockerror', this.#onPointerLockError);
+    if (this.isTouchDevice) {
+      this.domElement.addEventListener('touchstart', this.#onTouchLookStart, { passive: false });
+      this.domElement.addEventListener('touchmove', this.#onTouchLookMove, { passive: false });
+      this.domElement.addEventListener('touchend', this.#onTouchLookEnd);
+      this.domElement.addEventListener('touchcancel', this.#onTouchLookEnd);
+    }
     this.#onMouseDown = onMouseDown;
     this.#onMouseUp = onMouseUp;
   }
@@ -113,11 +155,26 @@ export class PlayerController {
     this.enabled = enabled;
     if (!enabled) {
       this.keys.clear();
+      this.touchMove.forward = 0;
+      this.touchMove.strafe = 0;
+      this.touchLookX = 0;
       this.velocity.set(0, 0, 0);
     }
   }
 
+  setTouchMove(direction, pressed) {
+    if (direction === 'forward') this.touchMove.forward = pressed ? 1 : 0;
+    if (direction === 'backward') this.touchMove.forward = pressed ? -1 : 0;
+    if (direction === 'left') this.touchMove.strafe = pressed ? -1 : 0;
+    if (direction === 'right') this.touchMove.strafe = pressed ? 1 : 0;
+  }
+
+  nudgeLook(direction) {
+    this.touchLookX = direction;
+  }
+
   requestPointerLock() {
+    if (this.isTouchDevice) return;
     if (document.pointerLockElement !== this.domElement) {
       try {
         const result = this.domElement.requestPointerLock?.();
@@ -131,6 +188,7 @@ export class PlayerController {
   }
 
   exitPointerLock() {
+    if (this.isTouchDevice) return;
     if (document.pointerLockElement) {
       document.exitPointerLock?.();
     }
@@ -162,10 +220,16 @@ export class PlayerController {
 
     const forwardInput =
       (this.keys.has('KeyW') || this.keys.has('ArrowUp') ? 1 : 0) -
-      (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0);
+      (this.keys.has('KeyS') || this.keys.has('ArrowDown') ? 1 : 0) +
+      this.touchMove.forward;
     const strafeInput =
       (this.keys.has('KeyD') || this.keys.has('ArrowRight') ? 1 : 0) -
-      (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0);
+      (this.keys.has('KeyA') || this.keys.has('ArrowLeft') ? 1 : 0) +
+      this.touchMove.strafe;
+
+    if (this.touchLookX !== 0) {
+      this.yaw -= this.touchLookX * clampedDt * 1.35;
+    }
 
     const forwardVec = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
     const rightVec = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
@@ -229,5 +293,11 @@ export class PlayerController {
     window.removeEventListener('blur', this.#onBlur);
     document.removeEventListener('pointerlockchange', this.#onPointerLock);
     document.removeEventListener('pointerlockerror', this.#onPointerLockError);
+    if (this.isTouchDevice) {
+      this.domElement.removeEventListener('touchstart', this.#onTouchLookStart);
+      this.domElement.removeEventListener('touchmove', this.#onTouchLookMove);
+      this.domElement.removeEventListener('touchend', this.#onTouchLookEnd);
+      this.domElement.removeEventListener('touchcancel', this.#onTouchLookEnd);
+    }
   }
 }

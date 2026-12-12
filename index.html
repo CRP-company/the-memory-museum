@@ -87,6 +87,21 @@
       </div>
     </div>
 
+    <!-- Touch Controls (mobile/touch devices only) -->
+    <div id="touch-controls" class="touch-controls" aria-label="Museum touch controls">
+      <div class="touch-dpad" aria-label="Movement controls">
+        <button class="touch-control touch-control--up" type="button" data-touch-move="forward" aria-label="Move forward">▲</button>
+        <button class="touch-control touch-control--left" type="button" data-touch-move="left" aria-label="Move left">◀</button>
+        <button class="touch-control touch-control--down" type="button" data-touch-move="backward" aria-label="Move backward">▼</button>
+        <button class="touch-control touch-control--right" type="button" data-touch-move="right" aria-label="Move right">▶</button>
+      </div>
+      <div class="touch-actions">
+        <button id="touch-look-left" class="touch-action" type="button" aria-label="Look left">↶</button>
+        <button id="touch-inspect" class="touch-action touch-action--inspect" type="button" aria-label="Inspect photograph">View</button>
+        <button id="touch-look-right" class="touch-action" type="button" aria-label="Look right">↷</button>
+      </div>
+    </div>
+
     <!-- Subtle Pause / Audio Overlay when Pointer Lock is Exited -->
     <div id="pause-overlay" class="overlay overlay--pause is-hidden" role="dialog" aria-modal="true" aria-label="Museum Paused">
       <div class="pause-card">

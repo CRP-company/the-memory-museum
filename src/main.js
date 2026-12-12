@@ -92,6 +92,7 @@ async function bootstrap() {
     {
       onFootstep: (floorMat) => audioManager.playFootstep(floorMat),
       onPointerLockChange: (isLocked) => {
+        if (playerController.isTouchDevice) return;
         if (!isLocked && appState === STATE.EXPLORING) {
           appState = STATE.PAUSED;
           playerController.setEnabled(false);
@@ -122,6 +123,50 @@ async function bootstrap() {
     }
   );
 
+  const touchControlsEl = document.getElementById('touch-controls');
+  const touchInspectBtn = document.getElementById('touch-inspect');
+
+  if (playerController.isTouchDevice) {
+    touchControlsEl.classList.add('is-supported');
+
+    for (const button of touchControlsEl.querySelectorAll('[data-touch-move]')) {
+      const direction = button.dataset.touchMove;
+      const press = (e) => {
+        e.preventDefault();
+        playerController.setTouchMove(direction, true);
+      };
+      const release = (e) => {
+        e.preventDefault();
+        playerController.setTouchMove(direction, false);
+      };
+      button.addEventListener('pointerdown', press);
+      button.addEventListener('pointerup', release);
+      button.addEventListener('pointercancel', release);
+      button.addEventListener('pointerleave', release);
+    }
+
+    const lookLeftBtn = document.getElementById('touch-look-left');
+    const lookRightBtn = document.getElementById('touch-look-right');
+    lookLeftBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      playerController.nudgeLook(-1);
+    });
+    lookRightBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      playerController.nudgeLook(1);
+    });
+    for (const button of [lookLeftBtn, lookRightBtn]) {
+      button.addEventListener('pointerup', () => playerController.nudgeLook(0));
+      button.addEventListener('pointercancel', () => playerController.nudgeLook(0));
+      button.addEventListener('pointerleave', () => playerController.nudgeLook(0));
+    }
+
+    touchInspectBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openActivePhotograph();
+    });
+  }
+
   function enterMuseum() {
     if (appState !== STATE.INTRO) return;
     audioManager.init();
@@ -137,7 +182,7 @@ async function bootstrap() {
     playerController.setEnabled(true);
     playerController.requestPointerLock();
     hudManager.showExploringHud(!hasEnteredOnce);
-    hudManager.setPointerLockHint(!playerController.isLocked);
+    hudManager.setPointerLockHint(!playerController.isTouchDevice && !playerController.isLocked);
     hasEnteredOnce = true;
 
     const startRoom = playerController.getCurrentRoom();
@@ -150,7 +195,7 @@ async function bootstrap() {
     playerController.setEnabled(true);
     playerController.requestPointerLock();
     hudManager.showExploringHud(false);
-    hudManager.setPointerLockHint(!playerController.isLocked);
+    hudManager.setPointerLockHint(!playerController.isTouchDevice && !playerController.isLocked);
   }
 
   function openActivePhotograph() {
