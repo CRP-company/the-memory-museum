@@ -27,6 +27,8 @@ export class PlayerController {
     this.walkSpeed = 3.1;
     this.briskSpeed = 4.6;
     this.mouseSensitivity = 0.0019;
+    this.seated = false;
+    this.seatTargetY = EYE_HEIGHT;
     this.touchMove = { forward: 0, strafe: 0 };
     this.touchDirections = new Set();
     this.touchLookX = 0;
@@ -290,7 +292,29 @@ export class PlayerController {
 
     const speedRatio = Math.min(1, Math.hypot(this.velocity.x, this.velocity.z) / this.walkSpeed);
     const bobOffset = Math.sin(this.bobPhase * 2) * 0.011 * speedRatio;
-    this.position.y = EYE_HEIGHT + bobOffset;
+
+    // Sit on benches when close enough; release when no longer near one
+    const room = this.getCurrentRoom();
+    let nearBench = false;
+    if (room) {
+      for (const bench of (room.benches ?? [])) {
+        if (Math.abs(this.position.x - bench.x) < 1.5 && Math.abs(this.position.z - bench.z) < 1.5) {
+          nearBench = true;
+          break;
+        }
+      }
+    }
+    this.seated = nearBench;
+
+    if (this.seated) {
+      // Seated: stay at the bench seat height and freeze horizontal movement
+      this.seatTargetY = 0.44;
+      this.position.y = 0.44;
+      this.position.x = prevX;
+      this.position.z = prevZ;
+    } else {
+      this.position.y = EYE_HEIGHT + bobOffset;
+    }
 
     this.syncCamera();
   }

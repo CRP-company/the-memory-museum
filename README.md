@@ -73,19 +73,33 @@ The museum includes lightweight, geometry-based fiddle-leaf figs, monsteras, and
 
 ## Audio Customization
 
-By default, The Memory Museum synthesizes a royalty-free Web Audio ambient soundscape, natural acoustic room tone, floor-aware footsteps (oak vs. limestone), and subtle interaction chimes.
+By default, The Memory Museum synthesizes a warm Web Audio ambient soundscape,
+natural acoustic room tone, floor-aware footsteps (oak vs. travertine), and
+subtle interaction chimes.
 
-To use your own audio tracks instead:
-1. Place `.mp3`, `.ogg`, or `.wav` files in `assets/audio/`.
+The default audio boot sequence is:
+
+1. `assets/audio/speach.mp3` — welcome speech
+2. `assets/audio/wow-soundeffect.mp3` — wow sound effect
+3. `assets/audio/background-music.mp3` — looping ambient background music
+
+To replace any of these with your own `.mp3`, `.ogg`, or `.wav` tracks:
+
+1. Place the file(s) inside `assets/audio/`.
 2. Set their paths inside `src/config/audio.js`:
    ```js
    customFiles: {
-     ambientMusic: 'assets/audio/ambient-music.mp3',
-     roomAmbience: 'assets/audio/room-ambience.mp3',
-   }
+     ambientMusic: 'assets/audio/background-music.mp3',
+     roomAmbience: null, // e.g. 'assets/audio/room-ambience.mp3'
+     introSequence: ['assets/audio/speach.mp3', 'assets/audio/wow-soundeffect.mp3'],
+   },
    ```
 
-Volume and mute state can be adjusted anytime via `M` or the pause menu (`ESC`).
+Set `introSequence` to an empty array (`[]`) to skip the speech + wow effect
+and start playing the ambient music immediately.
+
+Volume and mute state can be adjusted anytime via `M` or the pause menu (`ESC`),
+and those controls apply to both the intro sequence and the looping music.
 
 ---
 

@@ -137,6 +137,8 @@ export class MuseumBuilder {
       name: room.name,
       bounds: room.bounds,
       floorMaterial: room.floorMaterial,
+      benches: room.benches || [],
+      partitions: room.partitions || [],
     });
 
     // Floor slab

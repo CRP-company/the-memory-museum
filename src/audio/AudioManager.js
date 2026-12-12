@@ -17,6 +17,7 @@ export class AudioManager {
     this.musicTimer = null;
     this.chordIndex = 0;
     this.customElements = [];
+    this.preSequence = AUDIO_CONFIG.customFiles.introSequence || [];
   }
 
   async init() {
@@ -46,6 +47,11 @@ export class AudioManager {
     reverbGain.connect(this.masterGain);
 
     this.initialized = true;
+
+    // Play the intro sequence (e.g. welcome speech, then a wow effect) before starting ambient music
+    if (this.preSequence.length) {
+      await this.#playIntroSequence(this.preSequence);
+    }
 
     // Start ambient music (custom file or procedural generative pad)
     if (AUDIO_CONFIG.customFiles.ambientMusic) {
@@ -126,6 +132,39 @@ export class AudioManager {
     filter.connect(gain);
     gain.connect(this.masterGain);
     source.start();
+  }
+
+  #playIntroFile(url, gainLevel = 1) {
+    return new Promise((resolve) => {
+      try {
+        const audio = new Audio(url);
+        audio.preload = 'auto';
+        // Route through the shared master gain so volume/mute controls apply to the intro too
+        const source = this.ctx.createMediaElementSource(audio);
+        const gain = this.ctx.createGain();
+        gain.gain.value = gainLevel;
+        source.connect(gain);
+        gain.connect(this.masterGain);
+        this.customElements.push(audio);
+        let done = false;
+        const next = () => {
+          if (done) return;
+          done = true;
+          resolve();
+        };
+        audio.addEventListener('ended', next, { once: true });
+        audio.addEventListener('error', next, { once: true });
+        audio.play().catch(next);
+      } catch {
+        resolve();
+      }
+    });
+  }
+
+  async #playIntroSequence(files) {
+    for (const file of files) {
+      await this.#playIntroFile(file);
+    }
   }
 
   #startProceduralMusic() {

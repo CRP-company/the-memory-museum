@@ -13,7 +13,9 @@ export const AUDIO_CONFIG = {
 
   // Optional custom audio file paths (leave null to use built-in generative museum audio)
   customFiles: {
-    ambientMusic: null, // e.g. 'assets/audio/ambient-music.mp3'
+    ambientMusic: 'assets/audio/background-music.mp3',
     roomAmbience: null, // e.g. 'assets/audio/room-ambience.mp3'
+    // Optional intro sequence, played in order before the ambient music starts
+    introSequence: ['assets/audio/speach.mp3', 'assets/audio/wow-soundeffect.mp3'],
   },
 };
