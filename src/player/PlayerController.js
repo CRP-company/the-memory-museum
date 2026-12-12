@@ -32,7 +32,9 @@ export class PlayerController {
     this.touchLookX = 0;
     this.isTouchDevice =
       window.matchMedia('(pointer: coarse)').matches ||
-      window.navigator.maxTouchPoints > 0;
+      window.navigator.maxTouchPoints > 0 ||
+      'ontouchstart' in window ||
+      window.matchMedia('(max-width: 720px)').matches;
 
     this.strideDistance = 0;
     this.strideLength = 0.78;

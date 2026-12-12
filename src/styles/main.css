@@ -293,6 +293,7 @@ input:focus-visible {
 }
 
 .touch-controls.is-supported {
+  display: block;
   position: fixed;
   inset: auto 0 0;
   z-index: 15;
