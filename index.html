@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Memory Museum</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <div id="museum-canvas-container" aria-label="3D Virtual Photography Museum"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-screen" class="overlay overlay--loading" role="status" aria-live="polite">
+      <div class="loading-inner">
+        <p class="eyebrow">CURATING EXHIBITION</p>
+        <h1 class="loading-title">The Memory Museum</h1>
+        <div class="loading-bar-track">
+          <div id="loading-bar-fill" class="loading-bar-fill"></div>
+        </div>
+        <p id="loading-status" class="loading-status">Preparing gallery spaces…</p>
+      </div>
+    </div>
+
+    <!-- Intro Screen (over live drifting 3D museum preview) -->
+    <section id="intro-screen" class="overlay overlay--intro is-hidden" aria-label="Museum Entrance">
+      <div class="intro-scrim"></div>
+      <div class="intro-content">
+        <p class="eyebrow">A PERSONAL VIRTUAL EXHIBITION</p>
+        <h1 class="intro-title">THE MEMORY MUSEUM</h1>
+        <p class="intro-subtitle">A collection of moments, memories, and people.</p>
+        <div class="intro-actions">
+          <button id="enter-museum-btn" class="btn-primary" type="button">
+            <span>ENTER MUSEUM</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div class="intro-meta">
+          <span>WASD to Walk</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>Mouse to Look</span>
+          <span class="dot-sep" aria-hidden="true">·</span>
+          <span>E or Click to View Photograph</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Minimal In-Museum HUD -->
+    <div id="hud" class="hud is-hidden" aria-hidden="true">
+      <!-- Center Gaze Reticle -->
+      <div id="reticle" class="reticle">
+        <span class="reticle-dot"></span>
+        <span class="reticle-ring"></span>
+      </div>
+
+      <!-- Brief Room Entry Banner (fades gently when stepping into a new gallery) -->
+      <div id="room-indicator" class="room-indicator">
+        <span id="room-indicator-label">Entrance Foyer</span>
+      </div>
+
+      <!-- Subtle Photograph Gaze Prompt -->
+      <div id="interact-prompt" class="interact-prompt">
+        <span id="interact-prompt-title" class="interact-prompt-title"></span>
+        <span class="interact-prompt-hint">
+          <kbd>E</kbd> or Click to view
+        </span>
+      </div>
+
+      <!-- Subtle prompt shown only when cursor is unlocked during exploration -->
+      <div id="pointer-lock-hint" class="pointer-lock-hint">
+        Click anywhere to look around · Drag also rotates view
+      </div>
+
+      <!-- Transient Control Hints on First Entry -->
+      <div id="control-hints" class="control-hints">
+        <span><kbd>W A S D</kbd> Move</span>
+        <span><kbd>Shift</kbd> Brisk Walk</span>
+        <span><kbd>Mouse</kbd> Look</span>
+        <span><kbd>E</kbd> / Click Inspect</span>
+        <span><kbd>M</kbd> Audio</span>
+        <span><kbd>ESC</kbd> Pause</span>
+      </div>
+    </div>
+
+    <!-- Subtle Pause / Audio Overlay when Pointer Lock is Exited -->
+    <div id="pause-overlay" class="overlay overlay--pause is-hidden" role="dialog" aria-modal="true" aria-label="Museum Paused">
+      <div class="pause-card">
+        <p class="eyebrow">THE MEMORY MUSEUM</p>
+        <h2 class="pause-title">Exhibition Paused</h2>
+        <p id="pause-room-name" class="pause-room">Main Exhibition Hall</p>
+
+        <div class="audio-control-panel">
+          <div class="audio-row">
+            <label for="volume-slider" class="audio-label">Gallery Audio</label>
+            <button id="mute-toggle-btn" class="btn-ghost btn-small" type="button">Sound On</button>
+          </div>
+          <input
+            id="volume-slider"
+            class="volume-slider"
+            type="range"
+            min="0"
+            max="100"
+            value="65"
+            aria-label="Audio volume"
+          />
+        </div>
+
+        <div class="pause-controls-summary">
+          <div><span>Move</span><strong>W A S D / Arrows</strong></div>
+          <div><span>Look Around</span><strong>Mouse</strong></div>
+          <div><span>View Photograph</span><strong>E or Left Click</strong></div>
+          <div><span>Mute Audio</span><strong>M</strong></div>
+        </div>
+
+        <div class="pause-actions">
+          <button id="resume-museum-btn" class="btn-primary" type="button">
+            <span>RETURN TO GALLERY</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editorial Photograph Viewer -->
+    <section
+      id="photo-viewer"
+      class="overlay overlay--viewer is-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="viewer-title"
+    >
+      <div class="viewer-topbar">
+        <span id="viewer-room" class="viewer-room-tag">Main Exhibition Hall</span>
+        <div class="viewer-topbar-right">
+          <span id="viewer-counter" class="viewer-counter">1 / 12</span>
+          <button id="viewer-close-btn" class="viewer-close-btn" type="button" aria-label="Close photograph viewer">
+            <span>Close</span>
+            <kbd>ESC</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="viewer-stage">
+        <button id="viewer-prev-btn" class="viewer-nav-btn viewer-nav-btn--prev" type="button" aria-label="Previous photograph">
+          ←
+        </button>
+
+        <div class="viewer-layout">
+          <figure class="viewer-frame-wrap">
+            <div class="viewer-mat">
+              <img id="viewer-image" class="viewer-image" src="" alt="" />
+            </div>
+          </figure>
+
+          <aside class="viewer-plaque">
+            <p id="viewer-date" class="viewer-date"></p>
+            <h2 id="viewer-title" class="viewer-title"></h2>
+            <div class="viewer-divider"></div>
+            <p id="viewer-description" class="viewer-description"></p>
+            <div class="viewer-plaque-footer">
+              <button id="viewer-return-btn" class="btn-secondary" type="button">
+                Return to Museum
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <button id="viewer-next-btn" class="viewer-nav-btn viewer-nav-btn--next" type="button" aria-label="Next photograph">
+          →
+        </button>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
